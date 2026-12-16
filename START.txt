@@ -1,0 +1,141 @@
+ECLIPSE GAME — РУКОВОДСТВО ПО ЗАПУСКУ
+=====================================
+
+1. ЧТО НУЖНО УСТАНОВИТЬ
+-----------------------
+PHP 8.1 (Laravel 10) с расширениями pdo_mysql, mbstring, openssl, tokenizer, xml, ctype, json, curl.
+Apache 2.4 с mod_rewrite для запуска через Open Server; либо встроенный сервер php artisan serve.
+Composer 2.x.
+MySQL 8.x (или совместимая MariaDB).
+Node.js не нужен: CSS, JavaScript, шрифты и изображения уже находятся в public/.
+ВАЖНО: Laravel 10 и PHP 8.1 завершили активную поддержку. Эта сборка предназначена для локальной
+учебной демонстрации; для публичного размещения используйте актуальные PHP и Laravel.
+
+2. УСТАНОВКА ПРОЕКТА
+--------------------
+1) Откройте терминал в корне проекта.
+2) Выполните:
+   composer install
+3) Создайте локальный файл настроек:
+   cp .env.example .env
+   В Windows можно скопировать .env.example в .env вручную.
+4) Создайте базу данных в MySQL:
+   CREATE DATABASE eclipse_game CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+5) В файле .env проверьте параметры:
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=eclipse_game
+   DB_USERNAME=root
+   DB_PASSWORD=ваш_пароль
+6) Выполните:
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan serve
+7) Откройте: http://localhost:8000
+
+Команда migrate создаёт таблицы, а db:seed наполняет проект рубриками, статьями, отзывами, заявками и тестовыми ролями.
+
+3. ТЕСТОВЫЕ АККАУНТЫ
+--------------------
+Администратор:
+  admin@eclipse.test
+  Admin12345
+
+Редактор:
+  editor@eclipse.test
+  Editor12345
+
+Читатель:
+  reader@eclipse.test
+  Reader12345
+
+Дополнительные читатели: lera@eclipse.test и north@eclipse.test, пароль Reader12345.
+
+4. СОЗДАНИЕ НОВОГО АДМИНИСТРАТОРА
+---------------------------------
+Через панель нельзя создать администратора или назначить эту роль — это защита от случайной выдачи полного доступа.
+Используйте Artisan-команду:
+  php artisan eclipse:admin newadmin@example.com "Имя Администратора"
+Команда дважды спросит пароль, проверит уникальность email и сохранит только хэш пароля.
+
+5. ЧТО ПРОВЕРИТЬ НА ЗАЩИТЕ
+--------------------------
+Гость: главная → категория → статья → поиск → регистрация.
+Читатель: кабинет → отправка заявки → голос/отзыв голоса → отзыв с оценкой → настройки профиля.
+Редактор: /manage → создание черновика → предпросмотр → редактирование → публикация.
+Администратор: /manage → модерация заявки → CRUD материалов, категорий и пользователей.
+Попробуйте открыть /manage гостем или читателем: появится отдельная страница 403 с объяснением.
+
+6. ОСНОВНОЕ ДЕРЕВО ФАЙЛОВ
+-------------------------
+app/
+  Console/Commands/CreateAdmin.php       создание администратора
+  Http/Controllers/                     публичные страницы и действия читателя
+  Http/Controllers/Auth/                вход, выход, регистрация
+  Http/Controllers/Manage/              панель редакции и CRUD
+  Http/Middleware/EnsureUserHasRole.php проверка ролей и страница 403
+  Http/Requests/                        валидация всех форм
+  Models/                               User, Article, Category, Review, Proposal, ProposalVote
+app/Http/Kernel.php                     регистрация middleware role
+config/                                 настройки Laravel и подключения БД
+database/
+  migrations/                           структура MySQL и ограничения уникальности
+  data/articles.php                     русскоязычные редакционные материалы
+  seeders/DatabaseSeeder.php            роли, рубрики, статьи, отзывы и заявки
+lang/ru/validation.php                  русские сообщения валидации
+public/
+  css/app.css                           адаптивная дизайн-система
+  js/app.js                             меню, подтверждения, уведомления, прогресс чтения
+  fonts/                                локальные шрифты с кириллицей
+  images/covers/                        оптимизированные обложки WebP
+resources/views/
+  layouts/                              общий шаблон сайта и панели
+  components/                           карточки, иконки, статусы, пагинация
+  articles/                             архив и полная статья
+  auth/                                 регистрация и вход
+  cabinet/                              профиль, заявки, голосование
+  manage/                               панель администратора/редактора
+  errors/                               страницы 403 и 404
+routes/web.php                          все маршруты и разграничение доступа
+tests/Feature/                          автоматические сценарии проверки
+Dockerfile                              самодостаточный демонстрационный запуск
+docker-compose.yml                      Laravel + MySQL 8.4
+
+7. ПРОВЕРКА И ОБНОВЛЕНИЕ
+-----------------------
+Автотесты:
+  php artisan test
+
+После изменения настроек:
+  php artisan optimize:clear
+
+Для повторного наполнения локальной БД (удаляет текущие записи):
+  php artisan migrate:fresh --seed
+
+8. OPEN SERVER + APACHE 2.4
+---------------------------
+Выберите модули PHP 8.1, Apache 2.4 и MySQL 8.0.
+Создайте домен eclipse-game и укажите каталогом документов папку public внутри проекта.
+Включите mod_rewrite: стандартный public/.htaccess уже направляет запросы в Laravel.
+Скопируйте .env.example в .env, укажите доступы MySQL и выполните key:generate и migrate --seed.
+После перезапуска Apache сайт доступен по адресу http://eclipse-game
+Альтернатива без настройки домена: php artisan serve и http://localhost:8000
+
+9. ЗАПУСК В DOCKER
+------------------
+Вариант с MySQL:
+  docker compose up --build
+Сайт: http://localhost:8000
+Параметры MySQL в compose: база eclipse_game, пользователь eclipse, пароль eclipse_secret.
+Остановка: docker compose down
+Удаление локального тома БД: docker compose down -v
+
+Отдельный Dockerfile использует SQLite только для самодостаточного демонстрационного предпросмотра. Основной режим проекта и .env.example настроены на MySQL; все миграции совместимы с ним.
+
+10. ВАЖНО ПЕРЕД РАЗМЕЩЕНИЕМ НА СЕРВЕРЕ
+-------------------------------------
+Смените все тестовые пароли.
+Установите APP_ENV=production и APP_DEBUG=false.
+Используйте отдельного пользователя MySQL с ограниченными правами.
+Не передавайте файл .env и каталог vendor/ в систему контроля версий.

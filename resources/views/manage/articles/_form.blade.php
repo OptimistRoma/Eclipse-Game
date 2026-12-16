@@ -1,0 +1,14 @@
+<div class="editor-grid">
+    <div class="editor-main">
+        <label class="field"><span>Заголовок</span><input type="text" name="title" value="{{ old('title', $article->title ?? '') }}" required minlength="8" maxlength="180" placeholder="Сильный и точный заголовок">@error('title')<span class="field-error">{{ $message }}</span>@enderror</label>
+        <label class="field"><span>Лид материала</span><textarea name="excerpt" rows="3" required minlength="40" maxlength="350" placeholder="Коротко объясните, о чём этот текст">{{ old('excerpt', $article->excerpt ?? '') }}</textarea>@error('excerpt')<span class="field-error">{{ $message }}</span>@enderror</label>
+        <label class="field"><span>Текст статьи</span><textarea class="content-editor" name="content" rows="20" required minlength="300" placeholder="Пишите текст. Абзацы разделяются пустой строкой.">{{ old('content', $article->content ?? '') }}</textarea><small class="field-hint">Пустая строка создаёт новый абзац. Минимум 300 символов.</small>@error('content')<span class="field-error">{{ $message }}</span>@enderror</label>
+    </div>
+    <aside class="editor-settings">
+        <label class="field"><span>Категория</span><select name="category_id" required><option value="">Выберите категорию</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id', $article->category_id ?? '') == $category->id)>{{ $category->name }}</option>@endforeach</select>@error('category_id')<span class="field-error">{{ $message }}</span>@enderror</label>
+        <label class="field"><span>Статус</span><select name="status" required><option value="draft" @selected(old('status', $article->status ?? 'draft') === 'draft')>Черновик</option><option value="published" @selected(old('status', $article->status ?? '') === 'published')>Опубликовано</option></select>@error('status')<span class="field-error">{{ $message }}</span>@enderror</label>
+        <fieldset class="cover-picker"><legend>Обложка</legend><div>@foreach($covers as $cover)<label><input type="radio" name="cover_path" value="{{ $cover }}" @checked(old('cover_path', $article->cover_path ?? $covers[0]) === $cover) required><span><img src="{{ asset($cover) }}" alt="Вариант обложки {{ $loop->iteration }}" width="180" height="110"><i><x-icon name="check" size="16" /></i></span></label>@endforeach</div>@error('cover_path')<span class="field-error">{{ $message }}</span>@enderror</fieldset>
+        <button class="button button--accent button--full" type="submit">{{ isset($article) ? 'Сохранить изменения' : 'Создать материал' }}<x-icon name="arrow" /></button>
+        @if(isset($article))<a class="button button--outline button--full" href="{{ route('articles.show', $article) }}">Открыть предпросмотр<x-icon name="eye" /></a>@endif
+    </aside>
+</div>

@@ -1,0 +1,3 @@
+@extends('layouts.manage')
+@section('title', 'Редактирование пользователя — Eclipse Game')
+@section('manage-content')@if($adminNotice ?? false)<header class="manage-title"><div><a class="back-link" href="{{ route('manage.users.index') }}">← Все пользователи</a><h2>Основной администратор</h2><p>Для защиты учётной записи её роль и удаление через панель отключены. Личные данные можно изменить в собственном кабинете.</p></div></header>@else<header class="manage-title"><div><a class="back-link" href="{{ route('manage.users.index') }}">← Все пользователи</a><h2>{{ $managedUser->name }}</h2></div></header><form action="{{ route('manage.users.update', $managedUser) }}" method="POST">@csrf @method('PUT') @include('manage.users._form')</form>@endif @endsection

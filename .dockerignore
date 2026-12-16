@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+storage/logs/*
+tests
+README.md
+CREDITS.md
+START.txt
+Dockerfile
+docker-compose.yml
+.phpunit.cache
+.phpunit.result.cache

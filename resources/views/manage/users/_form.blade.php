@@ -1,0 +1,8 @@
+<div class="simple-form">
+<label class="field"><span>Имя</span><input name="name" value="{{ old('name', $managedUser->name ?? '') }}" required minlength="2" maxlength="60">@error('name')<span class="field-error">{{ $message }}</span>@enderror</label>
+<label class="field"><span>Email</span><input type="email" name="email" value="{{ old('email', $managedUser->email ?? '') }}" required>@error('email')<span class="field-error">{{ $message }}</span>@enderror</label>
+<label class="field"><span>Роль</span><select name="role" required><option value="user" @selected(old('role', $managedUser->role ?? 'user') === 'user')>Читатель</option><option value="editor" @selected(old('role', $managedUser->role ?? '') === 'editor')>Редактор</option></select>@error('role')<span class="field-error">{{ $message }}</span>@enderror</label>
+<label class="field"><span>О себе</span><textarea name="bio" rows="4" maxlength="600">{{ old('bio', $managedUser->bio ?? '') }}</textarea>@error('bio')<span class="field-error">{{ $message }}</span>@enderror</label>
+<div class="form-row"><label class="field"><span>Пароль @if(isset($managedUser))<small>оставьте пустым, чтобы не менять</small>@endif</span><input type="password" name="password" @if(!isset($managedUser)) required @endif minlength="8" autocomplete="new-password">@error('password')<span class="field-error">{{ $message }}</span>@enderror</label><label class="field"><span>Повтор пароля</span><input type="password" name="password_confirmation" @if(!isset($managedUser)) required @endif minlength="8" autocomplete="new-password"></label></div>
+<button class="button button--accent" type="submit">Сохранить пользователя<x-icon name="arrow" /></button>
+</div>
